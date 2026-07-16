@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { categoriesApi } from '../api/categories';
 import { accountsApi } from '../api/accounts';
 import { maintenanceApi } from '../api/maintenance';
@@ -9,9 +9,10 @@ import { authApi } from '../api/auth';
 import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { getCategoryIcon } from '../utils/categoryColors';
-import { Plus, X, Pencil, Trash2, Save } from 'lucide-react';
+import { Plus, X, Pencil, Trash2, Save, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency } from '../utils/format';
+import { setApiBaseUrl, getCurrentApiUrl } from '../api/axios';
 import styles from './Settings.module.css';
 
 export default function Settings() {
@@ -20,6 +21,7 @@ export default function Settings() {
     { key: 'profile', label: 'Perfil' },
     { key: 'accounts', label: 'Contas' },
     { key: 'categories', label: 'Categorias' },
+    { key: 'network', label: 'Rede' },
     { key: 'data', label: 'Dados' },
   ];
 
@@ -41,6 +43,7 @@ export default function Settings() {
         {section === 'profile' && <ProfileSection />}
         {section === 'accounts' && <AccountsSection />}
         {section === 'categories' && <CategoriesSection />}
+        {section === 'network' && <NetworkSection />}
         {section === 'data' && <DataSection />}
       </div>
     </div>
@@ -575,6 +578,107 @@ function CategoryFormModal({ isOpen, onClose, category, filter, onSuccess }) {
         </button>
       </form>
     </Modal>
+  );
+}
+
+function NetworkSection() {
+  const [apiUrl, setApiUrl] = useState(getCurrentApiUrl());
+  const [status, setStatus] = useState(null); // 'ok', 'error', null
+  const [checking, setChecking] = useState(false);
+  const DEFAULT_URL = 'http://localhost:3001/api';
+
+  const testConnection = useCallback(async (url) => {
+    setChecking(true);
+    setStatus(null);
+    try {
+      const res = await fetch(url.replace(/\/api\/?$/, '/api/health'), {
+        method: 'GET',
+        signal: AbortSignal.timeout(5000),
+      });
+      setStatus(res.ok ? 'ok' : 'error');
+    } catch {
+      setStatus('error');
+    } finally {
+      setChecking(false);
+    }
+  }, []);
+
+  const handleSave = () => {
+    const trimmed = apiUrl.trim();
+    if (!trimmed) {
+      toast.error('A URL da API não pode ficar vazia.');
+      return;
+    }
+    setApiBaseUrl(trimmed);
+    toast.success('URL da API atualizada com sucesso!');
+    testConnection(trimmed);
+  };
+
+  const handleReset = () => {
+    setApiUrl(DEFAULT_URL);
+    setApiBaseUrl(DEFAULT_URL);
+    toast.success('URL restaurada para o padrão (localhost).');
+    testConnection(DEFAULT_URL);
+  };
+
+  useEffect(() => {
+    testConnection(apiUrl);
+  }, []);
+
+  return (
+    <div>
+      <div className={styles.sectionHeader}>
+        <h3>Configuração de Rede / API</h3>
+      </div>
+
+      <div className={styles.dataCard}>
+        <h4>Servidor da API (Backend)</h4>
+        <p className={styles.dataDesc}>
+          Configure o endereço do servidor backend do ZenTriq. Ao rodar no celular via aplicativo Android,
+          substitua <code>localhost</code> pelo IP da máquina na rede local (ex: <code>http://192.168.1.100:3001/api</code>).
+        </p>
+
+        <div className={styles.networkInputRow}>
+          <input
+            type="text"
+            value={apiUrl}
+            onChange={(e) => setApiUrl(e.target.value)}
+            className={styles.input}
+            placeholder="http://192.168.1.100:3001/api"
+            style={{ flex: 1 }}
+          />
+          <button
+            className={styles.exportBtn}
+            onClick={handleSave}
+            style={{ whiteSpace: 'nowrap' }}
+          >
+            <Save size={14} /> Salvar
+          </button>
+        </div>
+
+        <div className={styles.networkStatus}>
+          {checking ? (
+            <span className={styles.statusChecking}><RefreshCw size={14} className={styles.spin} /> Verificando conexão...</span>
+          ) : status === 'ok' ? (
+            <span className={styles.statusOk}><Wifi size={14} /> Conectado ao servidor</span>
+          ) : status === 'error' ? (
+            <span className={styles.statusError}><WifiOff size={14} /> Servidor inacessível</span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className={styles.dataCard}>
+        <h4>Restaurar padrão</h4>
+        <p className={styles.dataDesc}>Retorna a URL da API para o valor padrão de desenvolvimento local.</p>
+        <button
+          className={styles.exportBtn}
+          onClick={handleReset}
+          style={{ background: 'var(--color-warning)', color: 'var(--bg-card)' }}
+        >
+          Restaurar localhost
+        </button>
+      </div>
+    </div>
   );
 }
 

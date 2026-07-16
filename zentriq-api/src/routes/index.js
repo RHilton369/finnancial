@@ -16,6 +16,9 @@ const chatRoutes = require('./chat');
 
 const router = Router();
 
+// Endpoint de verificação de saúde (público, sem autenticação)
+router.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/transactions', transactionRoutes);

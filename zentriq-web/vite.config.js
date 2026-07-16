@@ -1,20 +1,22 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import electron from 'vite-plugin-electron'
 import path from 'path'
+
+const isCapacitor = process.env.BUILD_TARGET === 'capacitor'
 
 export default defineConfig({
   /**
-   * IMPORTANTE: base: './' é OBRIGATÓRIO para builds Electron.
+   * IMPORTANTE: base: './' é OBRIGATÓRIO para builds Electron e Capacitor.
    * Sem isso, o Vite gera referências absolutas (ex: /assets/app.js)
-   * que só funcionam via HTTP. No protocolo file://, o Electron não
+   * que só funcionam via HTTP. No protocolo file://, o Electron/Capacitor não
    * consegue resolver esses caminhos → erro "Not allowed to load local resource".
    */
   base: './',
 
   plugins: [
     react(),
-    electron([
+    // O plugin do Electron só é carregado fora do build Capacitor
+    ...(!isCapacitor ? [(await import('vite-plugin-electron')).default([
       {
         // Processo principal do Electron
         entry: 'electron/main.js',
@@ -26,7 +28,7 @@ export default defineConfig({
           options.reload()
         },
       },
-    ]),
+    ])] : []),
   ],
 
   resolve: {

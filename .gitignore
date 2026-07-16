@@ -30,6 +30,8 @@ Thumbs.db
 # Build outputs
 dist/
 zentriq-api/servidor-interno.exe
+zentriq-web/android/
+zentriq-web/dist-electron/
 
 # Scratch files
 scratch/
