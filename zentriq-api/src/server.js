@@ -8,26 +8,51 @@
  */
 
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const crypto = require('crypto');
 
-// Carrega as variáveis definidas no .env na raiz do projeto
-require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
+// Configuração do caminho do .env
+let envPath = path.resolve(__dirname, '..', '.env');
 
-// Fallback de segurança para variáveis de ambiente (para funcionamento portátil via pkg)
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = "mongodb+srv://rhtontab:G2817Wxy@rhilton.kanuxgl.mongodb.net/zentriq_db";
+// Se rodando sob o pkg ou modo executável portátil, busca o .env no diretório atual de trabalho ou da execução
+if (process.pkg || process.resourcesPath) {
+  const exeDir = path.dirname(process.execPath);
+  const possiblePaths = [
+    path.join(exeDir, '.env'),
+    path.join(process.cwd(), '.env'),
+    envPath
+  ];
+  const found = possiblePaths.find(p => fs.existsSync(p));
+  if (found) {
+    envPath = found;
+  }
 }
-if (!process.env.JWT_SECRET) {
-  process.env.JWT_SECRET = "zentriq_secret_key_123_fallback";
-}
-if (!process.env.JWT_REFRESH_SECRET) {
-  process.env.JWT_REFRESH_SECRET = "zentriq_refresh_key_456_fallback";
-}
+
+// Carrega as variáveis de ambiente
+require('dotenv').config({ path: envPath });
 
 const logger = require('./utils/logger');
+
+// Validação de variáveis obrigatórias após o carregamento do dotenv
+if (!process.env.DATABASE_URL) {
+  logger.error('❌ Erro de Configuração: A variável DATABASE_URL não foi informada.');
+  logger.error('Por favor, crie um arquivo .env na raiz do projeto (ou mesma pasta do executável) contendo a URL de conexão do MongoDB.');
+  process.exit(1);
+}
+
+// Fallbacks seguros e dinâmicos para chaves JWT de segurança (evita chaves expostas no código)
+if (!process.env.JWT_SECRET) {
+  logger.warn('Aviso: JWT_SECRET não configurado. Gerando segredo temporário aleatório para desenvolvimento.');
+  process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+}
+if (!process.env.JWT_REFRESH_SECRET) {
+  logger.warn('Aviso: JWT_REFRESH_SECRET não configurado. Gerando segredo temporário aleatório para desenvolvimento.');
+  process.env.JWT_REFRESH_SECRET = crypto.randomBytes(32).toString('hex');
+}
+
 const { initDatabase, prisma } = require('./config/database');
 const routes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
