@@ -4,6 +4,13 @@ Este diretório atua como o banco de conhecimento histórico do projeto **ZenTri
 
 ---
 
+## 🌐 Regras Globais do Projeto (Idiomas e Padrões)
+> [!IMPORTANT]
+> **Idioma Padrão do Sistema e Desenvolvimento:**
+> Todas as comunicações, explicações, transcrições e documentações serão mantidas estritamente no idioma Português (PT-BR).
+
+---
+
 ## 🗺️ Guias Centrais (Base de Conhecimento)
 - [**Guia Mestre (Mapas)**](../Base%20de%20Dados/GUIA_ZENTRIQ.md) - Documento principal para localização de diretórios, rotas e componentes.
 - [**Script BD (Estrutura)**](../Base%20de%20Dados/Script%20BD.md) - Estrutura definitiva das tabelas baseadas no Prisma ORM.
