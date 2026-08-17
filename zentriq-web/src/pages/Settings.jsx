@@ -593,6 +593,9 @@ function NetworkSection() {
     try {
       const res = await fetch(url.replace(/\/api\/?$/, '/api/health'), {
         method: 'GET',
+        headers: {
+          'Bypass-Tunnel-Reminder': 'true'
+        },
         signal: AbortSignal.timeout(5000),
       });
       setStatus(res.ok ? 'ok' : 'error');

@@ -16,19 +16,16 @@ const crypto = require('crypto');
 // Carrega as variáveis definidas no .env na raiz do projeto
 require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 
-// Fallback de segurança para variáveis de ambiente (para funcionamento portátil via pkg)
+// Validação de variáveis obrigatórias
 if (!process.env.DATABASE_URL) {
   console.error('❌ DATABASE_URL não definida no arquivo .env');
   process.exit(1);
 }
 if (!process.env.JWT_SECRET) {
-  console.error('❌ JWT_SECRET não definida no arquivo .env');
-  process.exit(1);
+  process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 }
 if (!process.env.JWT_REFRESH_SECRET) {
-  console.error('❌ JWT_REFRESH_SECRET não definida no arquivo .env');
-  process.exit(1);
-  process.env.JWT_REFRESH_SECRET = "zentriq_refresh_key_456_fallback";
+  process.env.JWT_REFRESH_SECRET = crypto.randomBytes(32).toString('hex');
 }
 
 // O query engine do Prisma (compilado em Rust) usa rotinas TLS próprias que

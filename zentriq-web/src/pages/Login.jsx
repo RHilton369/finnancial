@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { TrendingUp, Eye, EyeOff } from 'lucide-react';
+import { TrendingUp, Eye, EyeOff, Settings, Wifi, WifiOff, RefreshCw } from 'lucide-react';
+import Modal from '../components/ui/Modal';
+import { setApiBaseUrl, getCurrentApiUrl } from '../api/axios';
+import toast from 'react-hot-toast';
 import styles from '../components/ui/FormPages.module.css';
 
 export default function Login() {
@@ -12,6 +15,58 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Estados para configuração de rede
+  const [modalOpen, setModalOpen] = useState(false);
+  const [apiUrl, setApiUrl] = useState(getCurrentApiUrl());
+  const [status, setStatus] = useState(null); // 'ok', 'error', null
+  const [checking, setChecking] = useState(false);
+  const DEFAULT_URL = 'http://localhost:3001/api';
+
+  const testConnection = useCallback(async (url) => {
+    setChecking(true);
+    setStatus(null);
+    try {
+      const res = await fetch(url.replace(/\/api\/?$/, '/api/health'), {
+        method: 'GET',
+        headers: {
+          'Bypass-Tunnel-Reminder': 'true'
+        },
+        signal: AbortSignal.timeout(5000),
+      });
+      setStatus(res.ok ? 'ok' : 'error');
+    } catch {
+      setStatus('error');
+    } finally {
+      setChecking(false);
+    }
+  }, []);
+
+  const handleOpenModal = () => {
+    const current = getCurrentApiUrl();
+    setApiUrl(current);
+    setModalOpen(true);
+    testConnection(current);
+  };
+
+  const handleSaveNetwork = () => {
+    const trimmed = apiUrl.trim();
+    if (!trimmed) {
+      toast.error('A URL da API não pode ficar vazia.');
+      return;
+    }
+    setApiBaseUrl(trimmed);
+    toast.success('URL da API atualizada!');
+    testConnection(trimmed);
+    setModalOpen(false);
+  };
+
+  const handleResetNetwork = () => {
+    setApiUrl(DEFAULT_URL);
+    setApiBaseUrl(DEFAULT_URL);
+    toast.success('URL restaurada para localhost.');
+    testConnection(DEFAULT_URL);
+  };
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -33,6 +88,15 @@ export default function Login() {
 
   return (
     <div className={styles.container}>
+      <button
+        type="button"
+        className={styles.settingsBtn}
+        onClick={handleOpenModal}
+        title="Configurar Rede / API"
+      >
+        <Settings size={20} />
+      </button>
+
       <div className={styles.imageSide}>
         <div className={styles.imageOverlay}>
           <TrendingUp size={48} color="white" />
@@ -91,6 +155,69 @@ export default function Login() {
           </form>
         </div>
       </div>
+
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Configuração de Rede / API"
+        size="sm"
+      >
+        <div className={styles.networkModalBody}>
+          <p className={styles.networkDesc}>
+            Configure o endereço do servidor backend. Ao rodar no celular, substitua <code>localhost</code> pelo IP do seu computador na rede local (ex: <code>http://192.168.1.100:3001/api</code>).
+          </p>
+          
+          <div className={styles.field}>
+            <label>Endereço da API</label>
+            <input
+              type="text"
+              value={apiUrl}
+              onChange={e => setApiUrl(e.target.value)}
+              placeholder="http://192.168.1.100:3001/api"
+            />
+          </div>
+
+          <div className={styles.networkStatus}>
+            {checking ? (
+              <span className={styles.statusChecking}>
+                <RefreshCw size={14} className={styles.spin} /> Verificando conexão...
+              </span>
+            ) : status === 'ok' ? (
+              <span className={styles.statusOk}>
+                <Wifi size={14} /> Conectado ao servidor
+              </span>
+            ) : status === 'error' ? (
+              <span className={styles.statusError}>
+                <WifiOff size={14} /> Servidor inacessível
+              </span>
+            ) : null}
+          </div>
+
+          <div className={styles.modalActions}>
+            <button
+              type="button"
+              className={styles.modalResetBtn}
+              onClick={handleResetNetwork}
+            >
+              Padrão
+            </button>
+            <button
+              type="button"
+              className={styles.modalCancelBtn}
+              onClick={() => setModalOpen(false)}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className={styles.modalSaveBtn}
+              onClick={handleSaveNetwork}
+            >
+              Salvar
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

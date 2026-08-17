@@ -2,6 +2,7 @@
   display: flex;
   height: 100vh;
   width: 100vw;
+  position: relative;
 }
 
 .imageSide {
@@ -158,4 +159,125 @@
 @media (max-width: 768px) {
   .imageSide { display: none; }
   .mobileLogo { display: flex; }
+}
+
+.settingsBtn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition), color var(--transition);
+  z-index: 10;
+}
+
+.settingsBtn:hover {
+  background: var(--border-color);
+  color: var(--text-primary);
+}
+
+.networkModalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.networkDesc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.networkDesc code {
+  background: var(--border-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.networkStatus {
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusChecking {
+  color: var(--text-secondary);
+}
+
+.statusOk {
+  color: var(--color-primary);
+}
+
+.statusError {
+  color: var(--color-danger);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.modalActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.modalCancelBtn {
+  flex: 1;
+  background: transparent;
+  border: 1.5px solid var(--border-color);
+  color: var(--text-primary);
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color var(--transition);
+}
+
+.modalCancelBtn:hover {
+  background: var(--border-color);
+}
+
+.modalSaveBtn {
+  flex: 2;
+  background: var(--color-primary);
+  color: white;
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity var(--transition);
+}
+
+.modalSaveBtn:hover {
+  opacity: 0.9;
+}
+
+.modalResetBtn {
+  background: var(--color-warning);
+  color: var(--bg-card);
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity var(--transition);
+  padding: 0 16px;
+}
+
+.modalResetBtn:hover {
+  opacity: 0.9;
 }

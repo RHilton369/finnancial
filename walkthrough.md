@@ -15,7 +15,7 @@ Para garantir que dados financeiros nunca se corrompam na ocorrência de uma que
 De acordo com os padrões propostos, as regras de negócio ficaram estritamente contidas. Removeu-se código redundante nos Controllers. Funções complexas tiveram uma melhor validação `Early Return` e foram atreladas aos processos `tx`.
 
 ### 3. Check Prisma & MongoDB Cloud
-Testamos o fluxo com a nuvem do `rhilton.kanuxgl.mongodb.net`, confirmando uma conectividade robusta.
+Testamos o fluxo com a nuvem do MongoDB Atlas, confirmando uma conectividade robusta.
 
 ### 4. Documentação de Escopo Empresarial (`README.md`)
 Um sistema de classe profissional precisa de uma "Apresentação" ou documento mãe que espelhe a sua arquitetura. O arquivo `README.md` foi reescrito, trazendo o Tech Stack detalhado, guias do processo de instalação nativa com `.exe` e a estrutura de manutenções via backend.

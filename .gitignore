@@ -37,4 +37,5 @@ zentriq-web/dist-electron/
 scratch/
 .claude/
 .agents/
+.obsidian/
 

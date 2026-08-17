@@ -19,6 +19,30 @@ Write-Host ""
 Write-Host "=== ZENTRIQ - BUILD ANDROID ===" -ForegroundColor Cyan
 Write-Host ""
 
+# Configuração automática de JAVA_HOME e ANDROID_HOME
+if (-not $env:JAVA_HOME) {
+    $jbrPath = "$env:ProgramFiles\Android\Android Studio\jbr"
+    if (Test-Path $jbrPath) {
+        $env:JAVA_HOME = $jbrPath
+        Write-Host "JAVA_HOME configurado automaticamente: $jbrPath" -ForegroundColor DarkGray
+    } else {
+        Write-Host "ERRO: JAVA_HOME nao definido e JDK do Android Studio nao encontrado em $jbrPath." -ForegroundColor Red
+        exit 1
+    }
+}
+
+if (-not $env:ANDROID_HOME) {
+    $sdkPath = "$env:LOCALAPPDATA\Android\Sdk"
+    if (Test-Path $sdkPath) {
+        $env:ANDROID_HOME = $sdkPath
+        $env:ANDROID_SDK_ROOT = $sdkPath
+        Write-Host "ANDROID_HOME configurado automaticamente: $sdkPath" -ForegroundColor DarkGray
+    } else {
+        Write-Host "ERRO: ANDROID_HOME nao definido e SDK nao encontrado em $sdkPath." -ForegroundColor Red
+        exit 1
+    }
+}
+
 # 1. Compilar Frontend (modo Capacitor, sem Electron)
 Write-Host "[1/3] Compilando frontend (BUILD_TARGET=capacitor)..." -ForegroundColor Yellow
 Set-Location $webPath
